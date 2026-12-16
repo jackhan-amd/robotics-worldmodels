@@ -1,0 +1,26 @@
+{
+  "cosmos-frame-12.png": {
+    "sha256": "a3f5344d8130dc0ca97de9a421eb59b1890ebf517e7c614f36f4df7b4cf39052",
+    "model": "Cosmos Predict2.5 Auto Multiview",
+    "frame_index": 12,
+    "scope": "Unedited accepted native smoke output; Cosmos one-step sample, not benchmark replay"
+  },
+  "cosmos-frame-24.png": {
+    "sha256": "a34fd03f5ab383e333416b3c767cf1316bf996a0047afefcfefc5ece528fb614",
+    "model": "Cosmos Predict2.5 Auto Multiview",
+    "frame_index": 24,
+    "scope": "Unedited accepted native smoke output; Cosmos one-step sample, not benchmark replay"
+  },
+  "vista-frame-12.png": {
+    "sha256": "220d442b3552832e76a6e6876946bcf73c4b7dc58f950dbe3168f1632134dc42",
+    "model": "Vista",
+    "frame_index": 12,
+    "scope": "Unedited accepted native smoke output; Cosmos one-step sample, not benchmark replay"
+  },
+  "vista-frame-24.png": {
+    "sha256": "d74eb5b0e63eeabf16cf7e74a2cf65e46266e1f1a6762bb86824bcb89a8f529a",
+    "model": "Vista",
+    "frame_index": 24,
+    "scope": "Unedited accepted native smoke output; Cosmos one-step sample, not benchmark replay"
+  }
+}

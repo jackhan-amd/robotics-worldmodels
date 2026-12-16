@@ -1,0 +1,16 @@
+{
+  "sources": {
+    "vista": {
+      "url": "https://github.com/OpenDriveLab/Vista.git",
+      "commit": "cc9821b4253ca7987c32757613d2fc2448fa9f5d"
+    },
+    "mile": {
+      "url": "https://github.com/wayveai/mile.git",
+      "commit": "c8b245c7e83ae487d1263758436fd76b80b0cf54"
+    },
+    "cosmos": {
+      "url": "https://github.com/nvidia-cosmos/cosmos-predict2.5.git",
+      "commit": "102f0328d5269c12a177c557b72983e28ade8569"
+    }
+  }
+}

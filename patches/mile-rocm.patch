@@ -1,0 +1,23 @@
+diff --git a/mile/utils/geometry_utils.py b/mile/utils/geometry_utils.py
+index d00b0ff..f95bd34 100755
+--- a/mile/utils/geometry_utils.py
++++ b/mile/utils/geometry_utils.py
+@@ -1,6 +1,8 @@
+ import numpy as np
+ import torch
+-from mile.data.dataset_utils import preprocess_gps
++def preprocess_gps(*args, **kwargs):
++    from mile.data.dataset_utils import preprocess_gps as impl
++    return impl(*args, **kwargs)
+ 
+ 
+ def bev_params_to_intrinsics(size, scale, offsetx):
+@@ -55,7 +57,7 @@ def get_out_of_view_mask(cfg):
+     new_w = cfg.IMAGE.CROP[2] - cfg.IMAGE.CROP[0]
+     mask = (ucoords >= 0) & (ucoords < new_w)
+     mask = ~mask[::-1]
+-    mask_behind_ego_vehicle = np.ones((int(camera_offset / resolution), mask.shape[1]), dtype=np.bool)
++    mask_behind_ego_vehicle = np.ones((int(camera_offset / resolution), mask.shape[1]), dtype=np.bool_)
+     return np.vstack([mask, mask_behind_ego_vehicle])
+ 
+ 

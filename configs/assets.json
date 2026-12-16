@@ -1,0 +1,36 @@
+{
+  "files": {
+    "models/mile/mile.ckpt": {
+      "bytes": 1060015933,
+      "sha256": "a0e4125650c7c069ffe92aaeb5d6084629312fa1b80e6999af6a33233c689c71"
+    },
+    "inputs/urban_freeway_front_wide.mp4": {
+      "bytes": 5781401,
+      "sha256": "5945dcc9fbf7ea9829157b1880699185c557705244c5174611fd23efc68b818a"
+    },
+    "inputs/mile_driving_in_imagination.gif": {
+      "bytes": 17120875,
+      "sha256": "7d7ae90b6a603eee4b333ebf637b56011431876b690edd298f9d95093ca255bc"
+    },
+    "inputs/cosmos-multiview/urban_freeway.json": {
+      "bytes": 640,
+      "sha256": "d18f7066ed4517de8342e756e824395a495af4fdba794aa2d0c0d3afdc3aeda0"
+    },
+    "inputs/cosmos-multiview/urban_freeway.txt": {
+      "bytes": 1130,
+      "sha256": "aa2c080ef79f3fbb359ed3a08278c161f901e5e61c211b516fafa406f86f8206"
+    }
+  },
+  "cosmos_model": {
+    "uri": "nvidia/Cosmos-Predict2.5-2B",
+    "revision": "85f8ae7bfe8f5525c8d103429524dcf12f98bf7b",
+    "multiview_filenames": [
+      "auto/multiview/524af350-2e43-496c-8590-3646ae1325da_ema_bf16.pt",
+      "auto/multiview/6b9d7548-33bb-4517-b5e8-60caf47edba7_ema_bf16.pt"
+    ],
+    "observed_lfs_sha256": [
+      "9a90bcc00d20ad562bf2fa7a1590730e767f431a383f3ee0c0d09df2420a88a3",
+      "32ed64420eb320b9f2cb8e194f65211e97e8af1245dfbd65ca3840aed6613b54"
+    ]
+  }
+}

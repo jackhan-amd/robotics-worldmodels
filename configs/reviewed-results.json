@@ -1,0 +1,432 @@
+{
+  "reviewed_on": "2026-12-16",
+  "scope": "Historical MI300X native model smokes and synchronized resident-model benchmarks; packaged runtime staging has no fresh GPU result",
+  "smokes": {
+    "vista": {
+      "status": "PASS",
+      "scope": "Official IMG example; one generated clip; no driving/control accuracy claim",
+      "model": "Vista",
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "gpu_arch": "gfx942:sramecc+:xnack-",
+      "gpu_memory": 206141652992,
+      "wall_s": 580.8245521730278,
+      "peak_memory": 52977684992,
+      "frames": 25,
+      "sampling_steps": 10,
+      "seed": 23,
+      "height": 576,
+      "width": 1024,
+      "weight_loading": [
+        {
+          "missing": [],
+          "unexpected": []
+        }
+      ],
+      "input": "Cosmos supplied urban_freeway front_wide first frame",
+      "checkpoint_sha256": "1b267bb753aa5c5e4d363f6e4c864dd4e343996dedc18b5ab20af6d20be34b98"
+    },
+    "mile": {
+      "status": "MODEL_ONLY_PASS",
+      "model": "MILE",
+      "scope": "Checkpoint-backed native observe_and_imagine; repeated publisher demo RGB with diagnostic zero route/speed/GPS/action inputs and nominal camera geometry; NOT CARLA closed-loop or driving accuracy",
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "gpu_arch": "gfx942:sramecc+:xnack-",
+      "context_frames": 6,
+      "future_steps": 6,
+      "seed": 23,
+      "strict_model_weight_load": true,
+      "action_shape": [
+        1,
+        6,
+        2
+      ],
+      "bev_shape": [
+        1,
+        6,
+        8,
+        192,
+        192
+      ],
+      "wall_s": 13.31113148597069,
+      "peak_memory": 1087817728
+    },
+    "cosmos": {
+      "status": "PASS",
+      "model": "Cosmos Predict2.5 Auto Multiview",
+      "scope": "Publisher native seven-camera video2world example; one denoising step; full checkpoints, COSMOS_SMOKE=0; output quality not evaluated",
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "gpus": 1,
+      "context_parallel_size": 1,
+      "text_encoder_replicated": false,
+      "miopen_find_mode": "FAST",
+      "convolution_benchmark": false,
+      "seed": 0,
+      "guidance": 3,
+      "num_steps": 1,
+      "wall_s": 155.8092221049592
+    }
+  },
+  "cases": {
+    "cosmos-1": {
+      "status": "PASS",
+      "name": "cosmos-1",
+      "scope": "Native generate_from_batch from an in-memory prepared video/text batch through conditioning, VAE encoding, denoising and decoded video tensor; checkpoint loading, file decoding, batch reset and video serialization excluded",
+      "parameters": {
+        "batch": 1,
+        "views": 7,
+        "frames_per_view": 29,
+        "decoded_frames": 203,
+        "width": 1280,
+        "height": 720,
+        "denoising_steps": 1,
+        "seed": 0,
+        "guidance": 3,
+        "fps": 30,
+        "context_parallel_size": 1,
+        "input_reset": "deep copy outside timed requests"
+      },
+      "warmup_calls": 1,
+      "measured_calls": 3,
+      "latency_s": {
+        "mean": 63.4084289422802,
+        "median": 63.45222672494128,
+        "min": 63.2741481999401,
+        "max": 63.49891190195922,
+        "p95": null
+      },
+      "requests_per_s": 0.015770773959882935,
+      "throughput": {
+        "decoded_view_frames_per_s": 3.2014671138562356
+      },
+      "units_per_request": {
+        "decoded_view_frames_per_s": 203
+      },
+      "torch_peak_allocated_bytes": 131182447104,
+      "torch_peak_reserved_bytes": 199839711232,
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "device": "AMD Instinct MI300X",
+      "gpu_arch": "gfx942:sramecc+:xnack-",
+      "gpus": 1,
+      "playback_realtime_factor": 0.015245081494553503,
+      "compile_counters_before": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "compile_counters_after": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "runtime_environment": {
+        "OMP_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "MIOPEN_FIND_MODE": "FAST",
+        "TORCH_COMPILE_DISABLE": null,
+        "GEAK_ACTION_COMPILE": null,
+        "GEAK_COSMOS_COMPILE": null,
+        "GEAK_VAE_T1": null,
+        "GEAK_ACTION_BF16": null
+      },
+      "raw_result_sha256": "9605d5c74795b4367e2ea24d48160365ec13de80d1c8f5a3f067d49b7ff9ac8d"
+    },
+    "cosmos-35": {
+      "status": "PASS",
+      "name": "cosmos-35",
+      "scope": "Native generate_from_batch from an in-memory prepared video/text batch through conditioning, VAE encoding, denoising and decoded video tensor; checkpoint loading, file decoding, batch reset and video serialization excluded",
+      "parameters": {
+        "batch": 1,
+        "views": 7,
+        "frames_per_view": 29,
+        "decoded_frames": 203,
+        "width": 1280,
+        "height": 720,
+        "denoising_steps": 35,
+        "seed": 0,
+        "guidance": 3,
+        "fps": 30,
+        "context_parallel_size": 1,
+        "input_reset": "deep copy outside timed requests"
+      },
+      "warmup_calls": 1,
+      "measured_calls": 3,
+      "latency_s": {
+        "mean": 1431.5664545123389,
+        "median": 1432.3730401340872,
+        "min": 1429.6851544199744,
+        "max": 1432.6411689829547,
+        "p95": null
+      },
+      "requests_per_s": 0.0006985355076238139,
+      "throughput": {
+        "decoded_view_frames_per_s": 0.1418027080476342
+      },
+      "units_per_request": {
+        "decoded_view_frames_per_s": 203
+      },
+      "torch_peak_allocated_bytes": 131316951040,
+      "torch_peak_reserved_bytes": 195978854400,
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "device": "AMD Instinct MI300X",
+      "gpu_arch": "gfx942:sramecc+:xnack-",
+      "gpus": 1,
+      "playback_realtime_factor": 0.00067525099070302,
+      "compile_counters_before": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "compile_counters_after": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "runtime_environment": {
+        "OMP_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "MIOPEN_FIND_MODE": "FAST",
+        "TORCH_COMPILE_DISABLE": null,
+        "GEAK_ACTION_COMPILE": null,
+        "GEAK_COSMOS_COMPILE": null,
+        "GEAK_VAE_T1": null,
+        "GEAK_ACTION_BF16": null
+      },
+      "raw_result_sha256": "3754a86378808f123f31428704883ae2112a57114ab428efd7127f95eee2bd40"
+    },
+    "mile-model": {
+      "status": "PASS",
+      "name": "mile-model",
+      "scope": "GPU-resident preprocessed observations to six imagined BEV/action states; preprocessing, checkpoint loading and rendering excluded",
+      "parameters": {
+        "batch": 1,
+        "context_frames": 6,
+        "future_steps": 6,
+        "initial_seed": 23,
+        "parameter_dtypes": [
+          "torch.float32"
+        ]
+      },
+      "warmup_calls": 3,
+      "measured_calls": 173,
+      "latency_s": {
+        "mean": 0.05810429345994025,
+        "median": 0.05807723698671907,
+        "min": 0.057702707941643894,
+        "max": 0.059054102981463075,
+        "p95": 0.05848516540136188
+      },
+      "requests_per_s": 17.210432146282713,
+      "throughput": {
+        "future_states_per_s": 103.26259287769626
+      },
+      "units_per_request": {
+        "future_states_per_s": 6
+      },
+      "torch_peak_allocated_bytes": 1100005376,
+      "torch_peak_reserved_bytes": 1637875712,
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "device": "AMD Instinct MI300X",
+      "gpu_arch": "gfx942:sramecc+:xnack-",
+      "gpus": 1,
+      "compile_counters_before": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "compile_counters_after": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "runtime_environment": {
+        "OMP_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "MIOPEN_FIND_MODE": null,
+        "TORCH_COMPILE_DISABLE": null,
+        "GEAK_ACTION_COMPILE": null,
+        "GEAK_COSMOS_COMPILE": null,
+        "GEAK_VAE_T1": null,
+        "GEAK_ACTION_BF16": null
+      },
+      "raw_result_sha256": "5b15aa4c194ce2ffdac7ddad99bca262f195813f4c42189555d54efa01f89e0b"
+    },
+    "mile-pipeline": {
+      "status": "PASS",
+      "name": "mile-pipeline",
+      "scope": "Raw GPU-resident diagnostic observation through native PreProcess and observe_and_imagine; checkpoint loading, camera IO, request reset and rendering excluded",
+      "parameters": {
+        "batch": 1,
+        "context_frames": 6,
+        "future_steps": 6,
+        "initial_seed": 23,
+        "parameter_dtypes": [
+          "torch.float32"
+        ]
+      },
+      "warmup_calls": 3,
+      "measured_calls": 172,
+      "latency_s": {
+        "mean": 0.05834272953473183,
+        "median": 0.0583532375167124,
+        "min": 0.05783268099185079,
+        "max": 0.05914102296810597,
+        "p95": 0.058647605695296076
+      },
+      "requests_per_s": 17.14009625491884,
+      "throughput": {
+        "future_states_per_s": 102.84057752951306
+      },
+      "units_per_request": {
+        "future_states_per_s": 6
+      },
+      "torch_peak_allocated_bytes": 1119228416,
+      "torch_peak_reserved_bytes": 1637875712,
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "device": "AMD Instinct MI300X",
+      "gpu_arch": "gfx942:sramecc+:xnack-",
+      "gpus": 1,
+      "compile_counters_before": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "compile_counters_after": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "runtime_environment": {
+        "OMP_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "MIOPEN_FIND_MODE": null,
+        "TORCH_COMPILE_DISABLE": null,
+        "GEAK_ACTION_COMPILE": null,
+        "GEAK_COSMOS_COMPILE": null,
+        "GEAK_VAE_T1": null,
+        "GEAK_ACTION_BF16": null
+      },
+      "raw_result_sha256": "7c94370952227ed2920f2e0415e9613ddeff8261561aa499ebf40c097b9b1ba6"
+    },
+    "vista-10": {
+      "status": "PASS",
+      "name": "vista-10",
+      "scope": "Native do_sample: conditioning, VAE encoding, denoising, VAE decoding and configured device transfers; model deserialization, input image file decoding, input reset and output serialization excluded",
+      "parameters": {
+        "batch": 1,
+        "frames": 25,
+        "conditioning_frames": 1,
+        "width": 1024,
+        "height": 576,
+        "denoising_steps": 10,
+        "initial_seed": 23,
+        "lowvram_mode": false,
+        "playback_fps": 10
+      },
+      "warmup_calls": 1,
+      "measured_calls": 3,
+      "latency_s": {
+        "mean": 18.582177618984133,
+        "median": 18.57595919398591,
+        "min": 18.54253940389026,
+        "max": 18.62803425907623,
+        "p95": null
+      },
+      "requests_per_s": 0.05381500599684123,
+      "throughput": {
+        "decoded_frames_per_s": 1.3453751499210307,
+        "unconditioned_frame_slots_per_s": 1.2915601439241895
+      },
+      "units_per_request": {
+        "decoded_frames_per_s": 25,
+        "unconditioned_frame_slots_per_s": 24
+      },
+      "torch_peak_allocated_bytes": 56373942784,
+      "torch_peak_reserved_bytes": 72731328512,
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "device": "AMD Instinct MI300X",
+      "gpu_arch": "gfx942:sramecc+:xnack-",
+      "gpus": 1,
+      "playback_realtime_factor": 0.13453751499210306,
+      "compile_counters_before": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "compile_counters_after": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "runtime_environment": {
+        "OMP_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "MIOPEN_FIND_MODE": "FAST",
+        "TORCH_COMPILE_DISABLE": null,
+        "GEAK_ACTION_COMPILE": null,
+        "GEAK_COSMOS_COMPILE": null,
+        "GEAK_VAE_T1": null,
+        "GEAK_ACTION_BF16": null
+      },
+      "raw_result_sha256": "18ce059b7c9ef44cd6019c3bfdf8fa2fbb351c267f6a36dd93147ebd58c75a08"
+    },
+    "vista-50": {
+      "status": "PASS",
+      "name": "vista-50",
+      "scope": "Native do_sample: conditioning, VAE encoding, denoising, VAE decoding and configured device transfers; model deserialization, input image file decoding, input reset and output serialization excluded",
+      "parameters": {
+        "batch": 1,
+        "frames": 25,
+        "conditioning_frames": 1,
+        "width": 1024,
+        "height": 576,
+        "denoising_steps": 50,
+        "initial_seed": 23,
+        "lowvram_mode": false,
+        "playback_fps": 10
+      },
+      "warmup_calls": 1,
+      "measured_calls": 3,
+      "latency_s": {
+        "mean": 62.27444441826083,
+        "median": 62.282846958958544,
+        "min": 62.20328523090575,
+        "max": 62.33720106491819,
+        "p95": null
+      },
+      "requests_per_s": 0.01605795136900119,
+      "throughput": {
+        "decoded_frames_per_s": 0.4014487842250298,
+        "unconditioned_frame_slots_per_s": 0.3853908328560286
+      },
+      "units_per_request": {
+        "decoded_frames_per_s": 25,
+        "unconditioned_frame_slots_per_s": 24
+      },
+      "torch_peak_allocated_bytes": 56373942784,
+      "torch_peak_reserved_bytes": 72731328512,
+      "torch": "2.14.1+rocm7.2",
+      "hip": "7.2.53211",
+      "device": "AMD Instinct MI300X",
+      "gpu_arch": "gfx942:sramecc+:xnack-",
+      "gpus": 1,
+      "playback_realtime_factor": 0.04014487842250298,
+      "compile_counters_before": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "compile_counters_after": {
+        "unique_graphs": 0,
+        "calls_captured": 0
+      },
+      "runtime_environment": {
+        "OMP_NUM_THREADS": "8",
+        "OPENBLAS_NUM_THREADS": "8",
+        "MIOPEN_FIND_MODE": "FAST",
+        "TORCH_COMPILE_DISABLE": null,
+        "GEAK_ACTION_COMPILE": null,
+        "GEAK_COSMOS_COMPILE": null,
+        "GEAK_VAE_T1": null,
+        "GEAK_ACTION_BF16": null
+      },
+      "raw_result_sha256": "d499619137ab6f45e3148fdc66ec000e375f6a110824b5e0e76b69b37f613cf2"
+    }
+  }
+}

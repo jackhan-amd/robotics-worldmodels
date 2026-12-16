@@ -1,0 +1,139 @@
+diff --git a/cosmos_predict2/_src/imaginaire/utils/distributed.py b/cosmos_predict2/_src/imaginaire/utils/distributed.py
+index 38b2cc2..a6b0e05 100644
+--- a/cosmos_predict2/_src/imaginaire/utils/distributed.py
++++ b/cosmos_predict2/_src/imaginaire/utils/distributed.py
+@@ -46,14 +46,15 @@ def init() -> int | None:
+     if dist.is_initialized():
+         return torch.cuda.current_device()
+ 
+-    # Set GPU affinity.
+-    pynvml.nvmlInit()
+     local_rank = int(os.getenv("LOCAL_RANK", 0))
+-    try:
+-        device = Device(local_rank)
+-        os.sched_setaffinity(0, device.get_cpu_affinity())
+-    except pynvml.NVMLError as e:
+-        log.warning(f"Failed to set device affinity: {e}")
++    if not torch.version.hip:
++        # Set GPU affinity.
++        pynvml.nvmlInit()
++        try:
++            device = Device(local_rank)
++            os.sched_setaffinity(0, device.get_cpu_affinity())
++        except pynvml.NVMLError as e:
++            log.warning(f"Failed to set device affinity: {e}")
+     # Set up NCCL communication.
+     os.environ["TORCH_NCCL_BLOCKING_WAIT"] = "0"
+     os.environ["TORCH_NCCL_ASYNC_ERROR_HANDLING"] = "1"
+@@ -68,12 +69,13 @@ def init() -> int | None:
+             f"Initialized distributed training with local rank {local_rank} with timeout {timeout_seconds}",
+             rank0_only=False,
+         )
+-    # Increase the L2 fetch granularity for faster speed.
+-    _libcudart = ctypes.CDLL("libcudart.so")
+-    # Set device limit on the current device.
+-    p_value = ctypes.cast((ctypes.c_int * 1)(), ctypes.POINTER(ctypes.c_int))
+-    _libcudart.cudaDeviceSetLimit(ctypes.c_int(0x05), ctypes.c_int(128))
+-    _libcudart.cudaDeviceGetLimit(p_value, ctypes.c_int(0x05))
++    if not torch.version.hip:
++        # Increase the L2 fetch granularity for faster speed.
++        _libcudart = ctypes.CDLL("libcudart.so")
++        # Set device limit on the current device.
++        p_value = ctypes.cast((ctypes.c_int * 1)(), ctypes.POINTER(ctypes.c_int))
++        _libcudart.cudaDeviceSetLimit(ctypes.c_int(0x05), ctypes.c_int(128))
++        _libcudart.cudaDeviceGetLimit(p_value, ctypes.c_int(0x05))
+     log.info(f"Training with {get_world_size()} GPUs.")
+ 
+ 
+diff --git a/cosmos_predict2/_src/predict2/text_encoders/text_encoder.py b/cosmos_predict2/_src/predict2/text_encoders/text_encoder.py
+index 3b6cbf0..da34958 100644
+--- a/cosmos_predict2/_src/predict2/text_encoders/text_encoder.py
++++ b/cosmos_predict2/_src/predict2/text_encoders/text_encoder.py
+@@ -85,7 +85,7 @@ class TextEncoder:
+         ckpt_path = get_checkpoint_path(self.config.ckpt_path)
+         if torch.distributed.is_initialized():
+             torch.distributed.barrier()
+-            is_fsdp = torch.distributed.get_world_size() > 1
++            is_fsdp = torch.distributed.get_world_size() > 1 and not (torch.version.hip and os.environ.get("COSMOS_REPLICATE_TEXT_ENCODER") == "1")
+         else:
+             is_fsdp = False
+         if os.path.isdir(ckpt_path):
+diff --git a/cosmos_predict2/_src/predict2/utils/model_loader.py b/cosmos_predict2/_src/predict2/utils/model_loader.py
+index c1ba439..04eb7de 100644
+--- a/cosmos_predict2/_src/predict2/utils/model_loader.py
++++ b/cosmos_predict2/_src/predict2/utils/model_loader.py
+@@ -104,7 +104,7 @@ def load_model_from_checkpoint(
+     misc.set_random_seed(seed=seed, by_rank=True)
+     # Initialize cuDNN.
+     torch.backends.cudnn.deterministic = config.trainer.cudnn.deterministic
+-    torch.backends.cudnn.benchmark = config.trainer.cudnn.benchmark
++    torch.backends.cudnn.benchmark = config.trainer.cudnn.benchmark and not bool(torch.version.hip)
+     # Floating-point precision settings.
+     torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = True
+ 
+diff --git a/cosmos_predict2/_src/reason1/configs/default/model_config_qwen.py b/cosmos_predict2/_src/reason1/configs/default/model_config_qwen.py
+index 4960721..f2ad37a 100644
+--- a/cosmos_predict2/_src/reason1/configs/default/model_config_qwen.py
++++ b/cosmos_predict2/_src/reason1/configs/default/model_config_qwen.py
+@@ -25,7 +25,7 @@ from cosmos_predict2._src.reason1.configs.default.model_config import FSDP2Model
+ class QwenVisionConfig:
+     _attn_implementation_autoset: bool = True
+     _name_or_path: str = ""
+-    _attn_implementation: str = "flash_attention_2"
++    _attn_implementation: str = "sdpa"
+ 
+     add_cross_attention: bool = False
+     architectures: Optional[List[str]] = None
+@@ -103,7 +103,7 @@ class QwenVisionConfig:
+ 
+ @attrs.define
+ class QwenModelConfig(FSDP2ModelConfig):
+-    _attn_implementation: str = "flash_attention_2"  # Does not support cp
++    _attn_implementation: str = "sdpa"  # Does not support cp
+     # _attn_implementation: str = "sdpa"
+     _attn_implementation_autoset: bool = True
+     name_or_path: str = "Qwen/Qwen2.5-VL-3B-Instruct"
+diff --git a/cosmos_predict2/_src/reason1/models/vlm_qwen.py b/cosmos_predict2/_src/reason1/models/vlm_qwen.py
+index 8d3bd4f..df35c21 100644
+--- a/cosmos_predict2/_src/reason1/models/vlm_qwen.py
++++ b/cosmos_predict2/_src/reason1/models/vlm_qwen.py
+@@ -13,6 +13,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++import os
+ from typing import List, Optional
+ 
+ import torch
+@@ -79,9 +80,15 @@ class QwenModel(VLMBaseModel):
+         self.rope_deltas = None  # cache rope_deltas here]
+ 
+         if torch.distributed.is_initialized():
+-            self.world_mesh, self.parallel_dims = init_mesh(model_config)
+-            parallelize_qwen(self, self.world_mesh, self.parallel_dims, model_config)
+-            self.model.set_cp_mesh(self.cp_mesh)
++            if torch.version.hip and os.environ.get("COSMOS_REPLICATE_TEXT_ENCODER") == "1":
++                from torch.distributed.device_mesh import DeviceMesh
++                self.world_mesh = DeviceMesh("cuda", torch.tensor(torch.distributed.get_rank(), device="cpu"), _init_backend=False)
++                self.parallel_dims = None
++                self.model.set_cp_mesh(None)
++            else:
++                self.world_mesh, self.parallel_dims = init_mesh(model_config)
++                parallelize_qwen(self, self.world_mesh, self.parallel_dims, model_config)
++                self.model.set_cp_mesh(self.cp_mesh)
+ 
+     @property
+     def vision_encoder(self):
+diff --git a/cosmos_predict2/_src/reason1/networks/qwen2_5_vl.py b/cosmos_predict2/_src/reason1/networks/qwen2_5_vl.py
+index 27e9cb9..70843a0 100644
+--- a/cosmos_predict2/_src/reason1/networks/qwen2_5_vl.py
++++ b/cosmos_predict2/_src/reason1/networks/qwen2_5_vl.py
+@@ -65,7 +65,7 @@ else:
+     print("flash_attn_2 not available")
+     flash_attn_varlen_func = None
+ 
+-assert is_flash_attn_2_available(), "flash_attn_2 not available. run pip install flash_attn"
++assert torch.version.hip or is_flash_attn_2_available(), "flash_attn_2 not available. run pip install flash_attn"
+ 
+ logger = logging.get_logger(__name__)
+ 
